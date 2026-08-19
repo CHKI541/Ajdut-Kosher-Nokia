@@ -1,0 +1,8 @@
+# Directorio de descargas temporales y archivos comprimidos
+/lista-kosher-nokia/
+*.zip
+*.tmp
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

@@ -1,0 +1,102 @@
+LISTA KOSHER — version liviana para Nokia (Cloud Phone / S30+)
+==============================================================
+
+Que es esto
+-----------
+Un mini-sitio estatico de 326 paginas .html con la Lista Kosher de
+Ajdut Kosher (kosher.org.ar/#/listakosher), reconstruido en HTML puro
+sin JavaScript ni CSS externo, para que funcione en el navegador basico
+de los Nokia 215/220/225/235/3210 4G (2024) y equivalentes.
+
+Contenido:
+  104 categorias
+  4535 productos (nombre, marca, certificacion Mehadrin/Kosher/Bitul 60,
+       condicion lactea o parve, y si es Sin TACC)
+  85 textos informativos oficiales de categoria (las reglas de cashrut
+       que el sitio real muestra arriba de cada rubro)
+
+Es una FOTO de los datos al 18/08/2026, no una conexion en vivo a la API
+del sitio real (la version oficial usa Angular + AJAX, que no es confiable
+en un navegador tan basico). Para actualizarla, volve a correr build.py.
+
+
+Como se usa en el telefono
+---------------------------
+Todo se maneja con las flechas y la tecla central. Hay dos formas de
+llegar a un producto:
+
+1. BUSCAR POR NOMBRE (lo mas rapido en el supermercado)
+   Portada > "Buscar un producto por nombre" > elegis la primera letra
+   del producto > lista alfabetica con marca, certificacion y un link a
+   la categoria a la que pertenece.
+
+2. POR CATEGORIA
+   Portada > barra de letras (A B C D...) para saltar a la letra >
+   elegis la categoria. Peor caso: 42 pulsaciones de flecha.
+   Adentro de cada categoria, si el sitio oficial tiene texto de reglas,
+   aparece el link "Informacion de esta categoria".
+
+Las categorias sin productos cargados (Vinos, Caviar, Higado, Mostaza,
+etc.) muestran directamente el texto oficial con las reglas, porque en
+esos casos la explicacion es todo el contenido.
+
+
+Por que esta hecho asi
+-----------------------
+Segun el articulo (aiv-dev.com/2025/02/15/Nokia2024), las "apps" de la
+plataforma Cloud Phone de estos Nokia son solo un link a una pagina web.
+El unico ejemplo confirmado que funciona ahi es una pagina HTML minima
+sin JS, con estilos inline. Este sitio sigue ese criterio:
+
+  - Sin JavaScript.
+  - Sin hojas de estilo externas (solo un poco de estilo inline).
+  - Sin imagenes ni recursos remotos de ningun tipo.
+  - Navegacion 100% con links <a>.
+  - Paginas chicas: 5,5 KB promedio, 14,9 KB la mas pesada.
+  - Categorias grandes divididas de a 50 productos (Chocolates son 356
+    productos = 8 paginas); el indice alfabetico, de a 60.
+
+
+Como instalarlo en el Nokia
+----------------------------
+1. Subi la carpeta completa a un hosting estatico gratuito (por ejemplo
+   GitHub Pages, igual que el ejemplo del articulo). El punto de entrada
+   tiene que ser index.html en la raiz.
+2. En el telefono: menu de opciones > About > tocar varias veces la tecla
+   derecha > activar el modo desarrollador.
+3. Registrate en https://www.cloudfone.com/my y agrega tu telefono con
+   el/los IMEI (dual SIM = 2 numeros).
+4. Crea una app nueva ("+" al lado de Widget list): nombre, un icono PNG
+   de 80x80 px (hasta 1 MB), y como URL la direccion publica de tu
+   index.html.
+5. Abri de nuevo el area de apps en el telefono: deberia aparecer el
+   icono nuevo.
+
+Nota: segun el articulo, esa plataforma solo funciona en equipos con
+firmware de Europa o China.
+
+
+Verificaciones hechas
+----------------------
+  - Crawl completo desde index.html: 326/326 paginas responden 200,
+    cero links rotos, cero anclas rotas, cero paginas huerfanas.
+  - HTML bien formado en las 326 paginas (sin tags sin cerrar).
+  - Los 4535 productos aparecen completos y sin duplicar, tanto en las
+    paginas de categoria como en el indice alfabetico, contrastados uno
+    por uno contra la API oficial.
+  - Los 85 textos de categoria verificados parrafo por parrafo.
+  - Conteos de la portada coinciden con los datos reales (suma 4535).
+  - Cero scripts, cero CSS externo, cero imagenes, cero recursos remotos.
+  - Render probado a 32 columnas (equivalente a pantalla QVGA 240x320).
+  - Corregidos: 2 productos con acentos rotos que venian mal del origen,
+    y los cortes de parrafo del texto pegado desde Word.
+
+
+Estructura de archivos
+-----------------------
+  index.html        portada: buscador + indice de categorias por letra
+  buscar.html       elegir la primera letra del producto
+  p-X.html          productos que empiezan con X (p-X-2.html = pagina 2)
+  cNN.html          productos de la categoria NN (cNN-2.html = pagina 2)
+  cNN-info.html     texto oficial con las reglas de esa categoria
+  build.py          script que genera todo desde la API de kosher.org.ar
