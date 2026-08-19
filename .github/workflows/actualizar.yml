@@ -1,0 +1,50 @@
+name: Actualizar Lista Kosher
+
+# Vuelve a bajar los datos de kosher.org.ar y republica el sitio.
+# - Todos los dias a las 06:00 de Argentina (09:00 UTC)
+# - O a mano desde la pestana Actions > Run workflow
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generar el sitio con datos frescos
+        run: python build.py site
+
+      - name: Verificar que el resultado sea usable
+        run: python verificar.py site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

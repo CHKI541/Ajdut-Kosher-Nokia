@@ -8,35 +8,127 @@
 <body style="margin:0;padding:10px 12px;font-family:sans-serif;">
 <p><a href="index.html">&laquo; Inicio</a></p>
 <h1>Buscar producto</h1>
-<p><small>Elegi la primera letra del nombre del producto.</small></p>
+<div id="nojs">
+<p>Este buscador necesita JavaScript.</p>
+<p><a href="letras.html"><b>&#9656; Buscar por letra inicial</b></a><br><small>Funciona en cualquier telefono, sin escribir.</small></p>
+</div>
+<div id="caja" style="display:none">
+<form onsubmit="return buscar()" action="buscar.html" method="get">
+<p><input type="text" id="q" name="q" size="18" placeholder="nombre o marca"> <input type="submit" value="Buscar"></p>
+<p><label><input type="checkbox" id="tacc" onclick="buscar()"> Solo Sin TACC</label></p>
+</form>
 <hr>
-<p><a href="p-A.html">A</a> <small>(441 productos)</small></p>
-<p><a href="p-B.html">B</a> <small>(328 productos)</small></p>
-<p><a href="p-C.html">C</a> <small>(594 productos)</small></p>
-<p><a href="p-D.html">D</a> <small>(164 productos)</small></p>
-<p><a href="p-E.html">E</a> <small>(70 productos)</small></p>
-<p><a href="p-F.html">F</a> <small>(230 productos)</small></p>
-<p><a href="p-G.html">G</a> <small>(223 productos)</small></p>
-<p><a href="p-H.html">H</a> <small>(183 productos)</small></p>
-<p><a href="p-I.html">I</a> <small>(5 productos)</small></p>
-<p><a href="p-J.html">J</a> <small>(101 productos)</small></p>
-<p><a href="p-K.html">K</a> <small>(26 productos)</small></p>
-<p><a href="p-L.html">L</a> <small>(171 productos)</small></p>
-<p><a href="p-M.html">M</a> <small>(475 productos)</small></p>
-<p><a href="p-N.html">N</a> <small>(56 productos)</small></p>
-<p><a href="p-O.html">O</a> <small>(22 productos)</small></p>
-<p><a href="p-P.html">P</a> <small>(511 productos)</small></p>
-<p><a href="p-Q.html">Q</a> <small>(39 productos)</small></p>
-<p><a href="p-R.html">R</a> <small>(45 productos)</small></p>
-<p><a href="p-S.html">S</a> <small>(342 productos)</small></p>
-<p><a href="p-T.html">T</a> <small>(321 productos)</small></p>
-<p><a href="p-U.html">U</a> <small>(18 productos)</small></p>
-<p><a href="p-V.html">V</a> <small>(58 productos)</small></p>
-<p><a href="p-W.html">W</a> <small>(7 productos)</small></p>
-<p><a href="p-Y.html">Y</a> <small>(81 productos)</small></p>
-<p><a href="p-Z.html">Z</a> <small>(20 productos)</small></p>
-<p><a href="p-num.html">#</a> <small>(4 productos)</small></p>
+<div id="res"><p><small>Escribi el nombre o la marca del producto y apreta Buscar.</small></p></div>
 <hr>
-<p><a href="index.html">&laquo; Inicio</a></p>
+<p><small>4535 productos &middot; datos del <span id="fecha"></span><br><a href="letras.html">Indice alfabetico</a> &middot; <a href="index.html">Categorias</a></small></p>
+</div>
+<script>var LIMITE=120;</script>
+<script src="datos.js"></script>
+<script>
+// Pares (con acento, sin acento). El indice par identifica al acentuado.
+var ACC = "áaéeíióoúuüuñn"
+        + "àaèeìiòoùu"
+        + "âaêeîiôoûuçc";
+// El mismo producto figura como Hellmann's / Hellmann´s / Hellmanns:
+// los apostrofes se descartan para que las tres formas coincidan.
+var APOS = "'´’‘`ʼʾ";
+
+function norm(s) {
+  s = s.toLowerCase();
+  var out = "", i, j, c;
+  for (i = 0; i < s.length; i++) {
+    c = s.charAt(i);
+    j = ACC.indexOf(c);
+    if (j >= 0 && j % 2 === 0) { out += ACC.charAt(j + 1); continue; }
+    if (APOS.indexOf(c) >= 0) { continue; }
+    if ((c >= "a" && c <= "z") || (c >= "0" && c <= "9") || c === " ") {
+      out += c; continue;
+    }
+    out += " ";   // cualquier otra puntuacion separa palabras
+  }
+  return out;
+}
+
+var FILAS = DATOS.split("\n");
+var CLAVE = [];
+var i;
+for (i = 0; i < FILAS.length; i++) {
+  FILAS[i] = FILAS[i].split("\t");
+  CLAVE[i] = norm(FILAS[i][0] + " " + FILAS[i][1]);
+}
+
+function param(name) {
+  var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+}
+
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function buscar() {
+  var q = document.getElementById("q").value;
+  var soloTacc = document.getElementById("tacc").checked;
+  var palabras = norm(q).split(" "), limpias = [], k;
+  for (k = 0; k < palabras.length; k++) {
+    if (palabras[k] !== "") limpias.push(palabras[k]);
+  }
+
+  var out = document.getElementById("res");
+  if (limpias.length === 0 && !soloTacc) {
+    out.innerHTML = "<p><small>Escribi el nombre o la marca del producto"
+                  + " y apreta Buscar.</small></p>";
+    return false;
+  }
+
+  var hits = [], n, w, ok;
+  for (n = 0; n < FILAS.length; n++) {
+    if (soloTacc && FILAS[n][4] !== "1") continue;
+    ok = true;
+    for (w = 0; w < limpias.length; w++) {
+      if (CLAVE[n].indexOf(limpias[w]) === -1) { ok = false; break; }
+    }
+    if (ok) { hits.push(n); if (hits.length > LIMITE) break; }
+  }
+
+  var cortado = hits.length > LIMITE;
+  if (cortado) hits.length = LIMITE;
+
+  if (hits.length === 0) {
+    out.innerHTML = "<p><b>Sin resultados.</b></p><p><small>Proba con menos"
+                  + " palabras, o con la marca sola. Tambien podes mirar el"
+                  + " <a href=\"letras.html\">indice alfabetico</a>.</small></p>";
+    return false;
+  }
+
+  var h = "<p><small>" + (cortado ? "Primeros " + LIMITE : hits.length)
+        + (hits.length === 1 ? " resultado" : " resultados") + "</small></p><hr>";
+  var f, r;
+  for (r = 0; r < hits.length; r++) {
+    f = FILAS[hits[r]];
+    h += "<p><b>" + esc(f[0]) + "</b>";
+    if (f[1] !== "") h += "<br><small>" + esc(f[1]) + "</small>";
+    h += "<br><small>" + esc(CERT[+f[2]]) + " &middot; " + esc(PARVE[+f[3]]);
+    if (f[4] === "1") h += " &middot; Sin TACC";
+    h += "</small>";
+    h += "<br><small>en <a href=\"" + CATF[+f[5]] + "\">"
+       + esc(CATN[+f[5]]) + "</a></small></p><hr>";
+  }
+  if (cortado) {
+    h += "<p><small>Hay mas resultados. Agrega una palabra para"
+       + " achicar la busqueda.</small></p>";
+  }
+  out.innerHTML = h;
+  return false;
+}
+
+function iniciar() {
+  document.getElementById("nojs").style.display = "none";
+  document.getElementById("caja").style.display = "block";
+  document.getElementById("fecha").innerHTML = FECHA;
+  var q = param("q");
+  if (q !== "") { document.getElementById("q").value = q; buscar(); }
+}
+iniciar();</script>
 </body>
 </html>

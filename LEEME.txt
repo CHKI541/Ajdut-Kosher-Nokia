@@ -1,102 +1,133 @@
 LISTA KOSHER — version liviana para Nokia (Cloud Phone / S30+)
 ==============================================================
 
-Que es esto
------------
-Un mini-sitio estatico de 326 paginas .html con la Lista Kosher de
-Ajdut Kosher (kosher.org.ar/#/listakosher), reconstruido en HTML puro
-sin JavaScript ni CSS externo, para que funcione en el navegador basico
-de los Nokia 215/220/225/235/3210 4G (2024) y equivalentes.
+La Lista Kosher de Ajdut Kosher (kosher.org.ar/#/listakosher) rearmada
+para que ande en el navegador basico de los Nokia 215/220/225/235/3210
+4G (2024) y equivalentes.
 
-Contenido:
   104 categorias
-  4535 productos (nombre, marca, certificacion Mehadrin/Kosher/Bitul 60,
-       condicion lactea o parve, y si es Sin TACC)
-  85 textos informativos oficiales de categoria (las reglas de cashrut
-       que el sitio real muestra arriba de cada rubro)
-
-Es una FOTO de los datos al 18/08/2026, no una conexion en vivo a la API
-del sitio real (la version oficial usa Angular + AJAX, que no es confiable
-en un navegador tan basico). Para actualizarla, volve a correr build.py.
+  4535 productos, con marca, certificacion (Mehadrin / Kosher / Bitul 60),
+       condicion lactea o parve, y si es Sin TACC
+  85 textos oficiales con las reglas de cashrut de cada rubro
 
 
-Como se usa en el telefono
----------------------------
-Todo se maneja con las flechas y la tecla central. Hay dos formas de
-llegar a un producto:
+Tres formas de encontrar un producto
+-------------------------------------
+1. BUSCADOR (buscar.html)
+   Escribis nombre O marca y apreta Buscar. No distingue acentos ni
+   mayusculas: "cafe" encuentra "Café", "nestle" encuentra "Nestlé".
+   Podes poner varias palabras ("mermelada light") y filtrar Sin TACC.
+   Los datos estan en el propio telefono, asi que busca sin conexion
+   una vez que cargo la pagina.
 
-1. BUSCAR POR NOMBRE (lo mas rapido en el supermercado)
-   Portada > "Buscar un producto por nombre" > elegis la primera letra
-   del producto > lista alfabetica con marca, certificacion y un link a
-   la categoria a la que pertenece.
+2. INDICE ALFABETICO (letras.html)
+   Elegis la primera letra del producto. No hay que escribir nada, asi
+   que sirve en cualquier telefono, incluso si el buscador no anda.
 
-2. POR CATEGORIA
-   Portada > barra de letras (A B C D...) para saltar a la letra >
-   elegis la categoria. Peor caso: 42 pulsaciones de flecha.
-   Adentro de cada categoria, si el sitio oficial tiene texto de reglas,
-   aparece el link "Informacion de esta categoria".
+3. POR CATEGORIA (index.html)
+   Barra de letras para saltar de golpe. Peor caso: 42 flechas.
 
-Las categorias sin productos cargados (Vinos, Caviar, Higado, Mostaza,
-etc.) muestran directamente el texto oficial con las reglas, porque en
-esos casos la explicacion es todo el contenido.
-
-
-Por que esta hecho asi
------------------------
-Segun el articulo (aiv-dev.com/2025/02/15/Nokia2024), las "apps" de la
-plataforma Cloud Phone de estos Nokia son solo un link a una pagina web.
-El unico ejemplo confirmado que funciona ahi es una pagina HTML minima
-sin JS, con estilos inline. Este sitio sigue ese criterio:
-
-  - Sin JavaScript.
-  - Sin hojas de estilo externas (solo un poco de estilo inline).
-  - Sin imagenes ni recursos remotos de ningun tipo.
-  - Navegacion 100% con links <a>.
-  - Paginas chicas: 5,5 KB promedio, 14,9 KB la mas pesada.
-  - Categorias grandes divididas de a 50 productos (Chocolates son 356
-    productos = 8 paginas); el indice alfabetico, de a 60.
+El buscador es lo unico que usa JavaScript. Si el telefono no lo
+soporta, la pagina lo detecta sola y ofrece el indice alfabetico; el
+resto del sitio (categorias, productos, textos) es HTML puro.
 
 
-Como instalarlo en el Nokia
-----------------------------
-1. Subi la carpeta completa a un hosting estatico gratuito (por ejemplo
-   GitHub Pages, igual que el ejemplo del articulo). El punto de entrada
-   tiene que ser index.html en la raiz.
-2. En el telefono: menu de opciones > About > tocar varias veces la tecla
-   derecha > activar el modo desarrollador.
-3. Registrate en https://www.cloudfone.com/my y agrega tu telefono con
+Que se actualiza solo y que no
+-------------------------------
+La API de kosher.org.ar NO manda la cabecera CORS
+(Access-Control-Allow-Origin), asi que una pagina alojada en otro
+dominio no puede consultarla en vivo: el navegador lo bloquea. No es
+algo que se pueda esquivar desde el telefono.
+
+La solucion es actualizar del lado del servidor. El workflow incluido
+(.github/workflows/actualizar.yml) hace esto todos los dias a las 06:00
+de Argentina, gratis y sin servidor propio:
+
+  1. vuelve a bajar categorias.php y products.php del sitio oficial
+  2. regenera todo el sitio
+  3. corre verificar.py, y si algo esta roto NO publica
+  4. publica en GitHub Pages
+
+O sea: la URL que cargas en el Nokia siempre sirve datos frescos, sin
+que tengas que tocar nada. Tambien podes correrlo a mano desde la
+pestana Actions > Run workflow.
+
+
+Puesta en marcha (GitHub Pages)
+--------------------------------
+1. Crea un repositorio y subi el contenido de esta carpeta.
+2. Settings > Pages > Source: "GitHub Actions".
+3. Actions > "Actualizar Lista Kosher" > Run workflow.
+4. Te queda una URL tipo https://TUUSUARIO.github.io/TUREPO/
+
+Si preferis otro hosting, subi solamente la carpeta site/ (es el sitio
+terminado). En ese caso la actualizacion automatica no corre: regeneralo
+cuando quieras con  python build.py site  y volve a subirlo.
+
+
+Cargarlo como app en el Nokia
+------------------------------
+Segun el articulo aiv-dev.com/2025/02/15/Nokia2024, las "apps" de la
+plataforma Cloud Phone son un link a una pagina web que se renderiza en
+el servidor de CloudMosa:
+
+1. En el telefono: menu de opciones > About > apreta varias veces la
+   tecla derecha > activa el modo desarrollador.
+2. Registrate en https://www.cloudfone.com/my y carga tu telefono con
    el/los IMEI (dual SIM = 2 numeros).
-4. Crea una app nueva ("+" al lado de Widget list): nombre, un icono PNG
-   de 80x80 px (hasta 1 MB), y como URL la direccion publica de tu
-   index.html.
-5. Abri de nuevo el area de apps en el telefono: deberia aparecer el
-   icono nuevo.
+3. "+" al lado de Widget list: nombre, icono PNG de 80x80 px (hasta
+   1 MB), y la URL de tu index.html.
+4. Abri de nuevo el area de apps: aparece el icono.
 
-Nota: segun el articulo, esa plataforma solo funciona en equipos con
-firmware de Europa o China.
+Nota del articulo: la plataforma solo funciona en equipos con firmware
+de Europa o China.
+
+Como en Cloud Phone el procesamiento ocurre en un Chromium del servidor,
+el buscador anda comodo ahi. Igual el JavaScript esta escrito a la
+antigua (var, sin arrow functions, sin fetch ni template literals) para
+que tambien funcione en el navegador propio del telefono.
+
+
+Estructura
+----------
+  build.py           genera el sitio desde la API oficial
+                       python build.py site
+                       LK_CACHE=1 reutiliza la descarga anterior
+  verificar.py       control de calidad; sale con error si algo esta mal
+                       python verificar.py site
+  .github/workflows/actualizar.yml   actualizacion diaria automatica
+  site/              el sitio terminado
+    index.html         portada: buscador + categorias por letra
+    buscar.html        buscador por nombre o marca
+    letras.html        indice alfabetico (sin escribir)
+    datos.js           los 4535 productos para el buscador (284 KB,
+                       ~60 KB comprimido, se descarga una sola vez)
+    cNN.html           productos de la categoria NN
+    cNN-info.html      reglas de cashrut de esa categoria
+    p-X.html           productos que empiezan con X
 
 
 Verificaciones hechas
 ----------------------
-  - Crawl completo desde index.html: 326/326 paginas responden 200,
-    cero links rotos, cero anclas rotas, cero paginas huerfanas.
-  - HTML bien formado en las 326 paginas (sin tags sin cerrar).
-  - Los 4535 productos aparecen completos y sin duplicar, tanto en las
-    paginas de categoria como en el indice alfabetico, contrastados uno
-    por uno contra la API oficial.
+  - Crawl completo: 327/327 paginas responden 200, cero links rotos,
+    cero anclas rotas, cero paginas huerfanas, ninguna sin salida.
+  - HTML bien formado en las 327 paginas.
+  - Los 4535 productos contrastados uno por uno contra la API oficial,
+    en las paginas de categoria y en el indice alfabetico.
   - Los 85 textos de categoria verificados parrafo por parrafo.
-  - Conteos de la portada coinciden con los datos reales (suma 4535).
-  - Cero scripts, cero CSS externo, cero imagenes, cero recursos remotos.
-  - Render probado a 32 columnas (equivalente a pantalla QVGA 240x320).
-  - Corregidos: 2 productos con acentos rotos que venian mal del origen,
-    y los cortes de parrafo del texto pegado desde Word.
+  - Buscador ejecutado de verdad sobre 330 consultas (marcas reales,
+    palabras sueltas, acentos, multi-palabra, filtro Sin TACC, basura):
+    0 discrepancias contra una implementacion de referencia
+    independiente. 1,2 ms por busqueda, 12 ms la peor.
+  - verificar.py probado contra 8 roturas inducidas a proposito: las
+    detecta todas.
+  - Render probado a 32 columnas (equivalente a QVGA 240x320), con y
+    sin JavaScript.
 
-
-Estructura de archivos
------------------------
-  index.html        portada: buscador + indice de categorias por letra
-  buscar.html       elegir la primera letra del producto
-  p-X.html          productos que empiezan con X (p-X-2.html = pagina 2)
-  cNN.html          productos de la categoria NN (cNN-2.html = pagina 2)
-  cNN-info.html     texto oficial con las reglas de esa categoria
-  build.py          script que genera todo desde la API de kosher.org.ar
+Cosas del origen que hubo que corregir:
+  - 2 productos con acentos rotos (doble codificacion) en la API.
+  - Textos pegados desde Word con saltos de linea en medio de las
+    oraciones, que cortaban los parrafos mal.
+  - La misma marca escrita como Hellmann's, Hellmann´s y Hellmanns
+    (tres apostrofes distintos). El buscador los unifica, si no
+    "hellmanns" encontraba 6 de 16 productos.

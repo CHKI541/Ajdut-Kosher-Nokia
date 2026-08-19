@@ -1,58 +1,65 @@
 # LISTA KOSHER — Versión liviana para Nokia (Cloud Phone / S30+)
 
-Sitio web estático ultra-liviano (326 páginas `.html`) con la **Lista Kosher de Ajdut Kosher** ([kosher.org.ar](https://www.kosher.org.ar/#/listakosher)), reconstruido en HTML puro sin JavaScript ni CSS externo, optimizado para el navegador básico de los teléfonos **Nokia 215 / 220 / 225 / 235 / 3210 4G (2024)** y dispositivos equivalentes.
+Sitio web estático ultra-liviano (327 páginas `.html`) con la **Lista Kosher de Ajdut Kosher** ([kosher.org.ar](https://www.kosher.org.ar/#/listakosher)), reconstruido en HTML puro sin dependencias externas pesadas, optimizado para el navegador de los teléfonos **Nokia 215 / 220 / 225 / 235 / 3210 4G (2024)** y dispositivos equivalentes.
 
 ---
 
 ## 📦 Contenido
 - **104 categorías**
-- **4.535 productos** (nombre, marca, certificación *Mehadrin / Kosher / Bitul 60*, condición *Láctea / Parve*, e indicación de *Sin TACC*)
+- **4.535 productos** (nombre, marca, certificación *Mehadrin / Kosher / Bitul 60*, condición *Láctea / Parve*, e indicación de *Sin TACC*).
 - **85 textos informativos oficiales** con las reglas de cashrut por rubro.
-- **Foto de datos:** Snapshot del **18/08/2026**.
+- **Actualización automática:** Se regenera automáticamente todos los días mediante GitHub Actions con datos frescos de la API oficial.
 
 ---
 
-## 📱 ¿Cómo se usa en el teléfono?
+## 📱 Tres formas de encontrar un producto
 
-Todo se maneja fácilmente con las teclas de dirección (flechas) y la tecla central:
-
-1. **Buscar por nombre (ideal para el supermercado):**
-   - Portada &gt; *"Buscar un producto por nombre"* &gt; Elegir la primera letra del producto &gt; Navegar la lista alfabética con detalles de marca, certificación y categoría.
-2. **Por categoría:**
-   - Portada &gt; Barra de letras (A, B, C...) para saltar a la letra deseada &gt; Elegir la categoría.
-   - En las categorías que poseen reglas especiales, aparece el enlace *"Información de esta categoría"*.
-
----
-
-## ⚡ Características técnicas
-- **0% JavaScript**
-- **0% CSS externo** (estilos inline mínimos y compatibles)
-- **0% Imágenes o recursos remotos**
-- **Navegación 100% mediante enlaces `<a>`**
-- **Peso promedio por página:** ~5,5 KB (máxima ~14,9 KB)
-- **Paginación inteligente:** Categorías divididas en 50 productos por página; índice alfabético en 60 por página.
+1. **🔍 Buscador por texto o marca (`buscar.html`):**
+   * Permite escribir nombre o marca (ej. *"arroz"*, *"nestle"*, *"mermelada light"*).
+   * Tolera acentos, mayúsculas y diferentes tipos de apóstrofes.
+   * Filtro opcional para productos **Sin TACC**.
+   * Búsqueda instantánea y offline una vez cargada la página (datos embebidos en `datos.js`).
+2. **🔤 Índice alfabético (`letras.html`):**
+   * Elegir la primera letra del producto para navegar en orden alfabético. No requiere escribir nada, ideal si el teléfono no tiene teclado QWERTY o no ejecuta JS.
+3. **📂 Por categoría (`index.html`):**
+   * Barra de acceso directo por letras y listado de todas las categorías oficiales con sus respectivas reglas de cashrut.
 
 ---
 
-## 🚀 Cómo publicarlo y usarlo en el Nokia
+## ⚙️ Actualización Automática (GitHub Actions)
 
-### 1. Activar GitHub Pages
-1. En este repositorio en GitHub, ve a **Settings** &gt; **Pages**.
-2. En **Build and deployment** &gt; **Source**, selecciona `Deploy from a branch`.
-3. Elige la rama `main` y carpeta `/ (root)`, luego pulsa **Save**.
-4. En unos minutos, obtendrás la URL pública: `https://chki541.github.io/Ajdut-Kosher-Nokia/`
+El repositorio incluye el workflow [`.github/workflows/actualizar.yml`](.github/workflows/actualizar.yml) que:
+1. Se ejecuta automáticamente **todos los días a las 06:00 (hora de Argentina / 09:00 UTC)** o manualmente desde la pestaña **Actions** > **Run workflow**.
+2. Descarga los datos frescos de la API de `kosher.org.ar`.
+3. Regenera el sitio completo con `build.py`.
+4. Ejecuta pruebas de calidad con `verificar.py` (cero links rotos, integridad de datos).
+5. Publica automáticamente en **GitHub Pages**.
 
-### 2. Configurar en el teléfono Nokia (Cloud Phone)
-1. **Modo desarrollador:** En el teléfono, ve a `Menú` &gt; `Opciones / About` &gt; presiona varias veces la tecla derecha hasta activar el modo desarrollador.
-2. **Registrar equipo:** Entra en [cloudfone.com/my](https://www.cloudfone.com/my) y vincula tu teléfono usando el/los número(s) de IMEI.
+---
+
+## 🚀 Puesta en marcha en GitHub Pages
+
+1. En este repositorio en GitHub, ve a **Settings** > **Pages**.
+2. En **Build and deployment** > **Source**, selecciona **`GitHub Actions`**.
+3. Ve a la pestaña **Actions** > selecciona **"Actualizar Lista Kosher"** > haz clic en **Run workflow**.
+4. En unos instantes, tu web estará publicada en:
+   👉 **`https://chki541.github.io/Ajdut-Kosher-Nokia/`**
+
+---
+
+## 📲 Cómo instalarlo como app en el Nokia (Cloud Phone)
+
+1. **Modo desarrollador:** En el Nokia, ve a `Menú` > `Opciones / About` > presiona varias veces la tecla derecha del pad.
+2. **Registrar equipo:** Entra en [cloudfone.com/my](https://www.cloudfone.com/my) y vincula tu teléfono con el/los IMEI.
 3. **Crear Widget / App:**
    - Haz clic en `+` junto a *Widget list*.
-   - Nombre: `Lista Kosher`
-   - Ícono: Una imagen PNG de 80x80 px (hasta 1 MB).
-   - URL: La URL pública de GitHub Pages (ej. `https://chki541.github.io/Ajdut-Kosher-Nokia/index.html`).
-4. Abre la sección de apps en tu Nokia: aparecerá la aplicación lista para usar sin consumir datos pesados.
+   - **Nombre:** `Lista Kosher`
+   - **Icono:** Selecciona [`icon-80x80.png`](icon-80x80.png) (incluido en el repositorio).
+   - **URL:** La URL pública de tu GitHub Pages (ej. `https://chki541.github.io/Ajdut-Kosher-Nokia/index.html`).
+4. Abre la sección de apps en tu Nokia: aparecerá la aplicación lista para usar.
 
 ---
 
-## 🛠️ Actualización de datos
-El script `build.py` permite reconstruir todo el catálogo estático a partir de los datos oficiales de la API de `kosher.org.ar`.
+## 🛠️ Herramientas de desarrollo
+- `python build.py site`: Regenera todo el sitio a partir de la API oficial.
+- `python verificar.py site`: Verifica que las 327 páginas respondan correctamente, no haya links rotos y los 4.535 productos estén presentes.
